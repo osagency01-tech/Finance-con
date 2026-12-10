@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mon conseiller</title>
+<style>
+:root{color-scheme:light;--encre:#14251f;--doux:#586a63;--action:#087f5b;--sur:#fff;--vert:#087f5b;--rouge:#c93a3a;--ambre:#9a5b00;--trait:#14251f14;
+--verre:linear-gradient(145deg,#ffffffe6,#ffffff99);--bord:#fff;--creux:#ffffffbf;--base:#fbfaf6;--b1:#b8f0d4;--b2:#ffd0bd;--b3:#ffe9a3;--b4:#e4f6b8}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--base);color:var(--encre);font:16px/1.45 -apple-system,"SF Pro Rounded",ui-rounded,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.fond{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--base)}
+.fond i{position:absolute;width:75vmax;height:75vmax;border-radius:50%;opacity:.75;animation:flotte 18s ease-in-out infinite alternate}
+.fond i:nth-child(1){background:radial-gradient(closest-side,var(--b1),transparent);top:-30vmax;left:-25vmax}
+.fond i:nth-child(2){background:radial-gradient(closest-side,var(--b2),transparent);top:5vh;right:-40vmax;animation-delay:-6s}
+.fond i:nth-child(3){background:radial-gradient(closest-side,var(--b3),transparent);bottom:-30vmax;left:-25vmax;animation-delay:-11s}
+.fond i:nth-child(4){background:radial-gradient(closest-side,var(--b4),transparent);bottom:0;right:-35vmax;animation-delay:-3s}
+main{max-width:980px;margin:auto;padding:14px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:800px){main{grid-template-columns:repeat(2,minmax(0,1fr))}.large{grid-column:1/-1}}
+.carte,.stats>div,.tuile,.cats button,.pastille,.avis,.puce{border:1px solid var(--bord);box-shadow:inset 0 1px 1px var(--bord),inset 0 -10px 22px -18px var(--bord)}
+.carte{border-color:#fff;position:relative;background:var(--verre);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);border-radius:30px;padding:20px;min-width:0;box-shadow:inset 0 1px 1px var(--bord),inset 0 -14px 30px -24px var(--bord),0 18px 40px -22px #14403055}
+[hidden]{display:none!important}
+h2{font-size:18px;margin:0 0 12px;font-weight:700}
+label{display:block;margin-top:12px;font-weight:600}
+input,textarea,select{width:100%;font:inherit;font-weight:400;color:var(--encre);background:var(--creux);border:1px solid var(--bord);border-radius:18px;padding:12px 14px;box-shadow:inset 0 2px 6px #14251f12}
+input:focus,textarea:focus{outline:2px solid var(--action)}
+::placeholder{color:var(--doux);opacity:.75}option{background:var(--base);color:var(--encre)}
+button{font:inherit;font-weight:600;cursor:pointer;border-radius:99px;padding:11px 15px;border:1px solid var(--bord);background:var(--creux);color:var(--encre);box-shadow:inset 0 1px 1px var(--bord);transition:transform .2s cubic-bezier(.3,2,.5,1)}
+button:active:not(:disabled){transform:scale(.93)}
+button:disabled{opacity:.5;cursor:default}
+button.plein,button[aria-pressed=true]{background:linear-gradient(160deg,#25b981,var(--action) 65%);color:var(--sur);box-shadow:inset 0 1px 2px #ffffffaa,0 8px 18px -8px var(--action)}
+button.lien{border:0;background:none;box-shadow:none;padding:4px 0;margin-right:16px;text-decoration:underline;font-weight:400;font-size:14px}
+:focus-visible{outline:3px solid #ffb020;outline-offset:2px}
+.ico{width:1.15em;height:1.15em;vertical-align:-.2em;flex:none}
+.rang{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.rang>button{flex:1}
+.hero{overflow:hidden;padding:24px;background:linear-gradient(135deg,#d2f7e4e6,#fffaf0cc 50%,#ffe0d1e6)}
+.hero::after{content:"";position:absolute;inset:-60% 30% 55% -20%;background:linear-gradient(#ffffffcc,transparent);border-radius:50%;transform:rotate(-12deg);pointer-events:none}
+.solde{font-size:clamp(40px,12vw,66px);font-weight:800;line-height:1.1;letter-spacing:-.02em;overflow-wrap:anywhere}
+.pastille{display:inline-flex;gap:6px;align-items:center;background:#ffffffb3;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600;margin:8px 6px 0 0}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:600px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.stats>div{padding:16px;border-radius:26px;background:linear-gradient(150deg,color-mix(in srgb,var(--c) 20%,#fff),#ffffffd9 75%)}
+.stats b{display:block;font-size:20px;margin-top:10px;overflow-wrap:anywhere}.stats span{display:block;font-size:13px;color:var(--doux)}
+.stats .ico{width:38px;height:38px;padding:9px;border-radius:14px;color:#fff;background:var(--c);box-shadow:0 8px 16px -6px var(--c)}
+h2 .ico,.titre .ico{width:34px;height:34px;padding:7px;margin-right:10px;border-radius:12px;vertical-align:middle;color:var(--action);background:color-mix(in srgb,var(--action) 13%,#fff)}
+.bonjour{display:flex;justify-content:space-between;align-items:center;padding:6px 6px 0}.bonjour b{font-size:26px;display:block;line-height:1.2}
+.reste{height:12px;border-radius:9px;background:#14251f12;margin-top:16px;overflow:hidden}.reste div{height:100%;border-radius:9px;background:linear-gradient(90deg,#34c98e,#087f5b);animation:pousse .9s ease-out}
+.mini{margin-top:12px}.mini svg{height:56px!important}
+.rapides{display:flex;gap:6px;margin-top:8px}.rapides button{flex:1;padding:7px 2px;font-size:13px}
+.conseils{display:grid;gap:10px}.conseils>div{display:flex;gap:12px;align-items:center}
+nav{position:fixed;z-index:5;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(420px,calc(100% - 24px));display:flex;justify-content:space-between;padding:7px;border-radius:99px;border:1px solid #fff;background:#ffffffb3;-webkit-backdrop-filter:blur(22px) saturate(190%);backdrop-filter:blur(22px) saturate(190%);box-shadow:inset 0 1px 1px #fff,0 14px 34px -12px #14251f55}
+nav button{flex:1;border:0;background:none;box-shadow:none;padding:5px 0;font-size:11px;color:var(--doux)}nav .ico{display:block;margin:0 auto 2px;width:21px;height:21px}
+nav button.centre{color:#fff;background:linear-gradient(160deg,#25b981,#087f5b);box-shadow:inset 0 1px 2px #fff8,0 8px 18px -8px #087f5b}
+body.pret main{padding-bottom:100px}
+section,header,details{scroll-margin-top:12px}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin-top:8px}
+.cats button{border-radius:22px;padding:10px 4px;font-size:12px;line-height:1.2}
+.cats button .ico{display:block;width:26px;height:26px;margin:0 auto 5px;color:var(--c)}
+.cats button[aria-pressed=true]{background:linear-gradient(160deg,color-mix(in srgb,var(--c) 45%,transparent),color-mix(in srgb,var(--c) 22%,transparent));color:var(--encre);border-color:var(--c);box-shadow:inset 0 1px 2px var(--bord),0 8px 18px -8px var(--c)}
+.cats button[aria-pressed=true] .ico{color:var(--encre)}
+.tuiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+.tuile{border-radius:22px;padding:12px 14px;background:color-mix(in srgb,var(--c) 17%,transparent)}
+.tuile .ico{color:var(--c)}.tuile b{display:block;font-size:18px}.tuile small{display:block}
+.barre{height:8px;border-radius:9px;background:var(--creux);margin-top:8px}.barre div{height:8px;border-radius:9px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 60%,#fff),var(--c));animation:pousse .7s ease-out}
+.puce{width:44px;height:44px;flex:none;border-radius:16px;display:grid;place-items:center;font-size:19px;color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent)}
+.avis{margin-top:16px;border-radius:24px;padding:16px;border-color:var(--v);background:color-mix(in srgb,var(--v) 13%,transparent);animation:pop .45s cubic-bezier(.2,1.5,.4,1)}
+.avis h3{margin:0;font-size:21px;color:var(--v)}.avis .tete{display:flex;gap:12px;align-items:center}.avis .tete .ico{width:40px;height:40px;color:var(--v)}.avis ul{padding-left:18px;margin:10px 0}
+.doux{color:var(--doux);font-size:14px}.err{color:var(--rouge)}
+.anneau{position:relative;width:176px;margin:auto}.anneau div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.anneau b{font-size:44px;line-height:1}
+.ligne{display:flex;justify-content:space-between;gap:10px}
+.legende{display:flex;gap:8px;align-items:center;margin-top:6px}.legende i{width:12px;height:12px;border-radius:50%;flex:none}.legende span{flex:1}
+svg{max-width:100%}div>svg:not(.ico),.carte>svg{width:100%;height:auto;display:block}svg text{fill:var(--doux);font-size:11px}
+.op{display:flex;gap:12px;border-top:1px solid var(--trait);padding:14px 0;overflow-wrap:anywhere}.op>.corps{flex:1;min-width:0}
+summary{cursor:pointer;font-weight:600}
+.bulle{position:fixed;bottom:-60px;border-radius:50%;pointer-events:none;border:1px solid #fff;background:radial-gradient(circle at 30% 28%,#fff 0 8%,transparent 25%),color-mix(in srgb,var(--c) 45%,transparent);animation:monte 1.8s ease-in forwards}
+@keyframes monte{to{transform:translateY(-110vh);opacity:0}}
+@keyframes flotte{to{transform:translate(9vmax,7vmax) scale(1.15)}}
+@keyframes pop{from{transform:scale(.88);opacity:0}}
+@keyframes pousse{from{width:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.bulle{display:none}}
+@media(prefers-reduced-transparency:reduce){.carte{background:var(--base);backdrop-filter:none}.hero{background:#e4f8ee}}
+[data-besoin],[data-coche]{font-size:13px;padding:9px}
+.hero>*{position:relative;z-index:1}
+</style>
+</head>
+<body>
+<div class="fond" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+<main>
+  <p id="alerte" class="carte large err" role="alert" hidden></p>
+
+  <section id="accueil" class="carte large" hidden>
+    <h2>Avec combien commences-tu ?</h2>
+    <label>Budget de départ en FCFA<input id="depart" inputMode="numeric"></label>
+    <div class="rang"><button class="plein" id="commencer">Commencer</button></div>
+    <label>Ou colle une sauvegarde<textarea id="restaure0" rows="2"></textarea></label>
+    <div class="rang"><button data-act="restaurer" data-src="restaure0">Restaurer</button></div>
+  </section>
+
+  <div class="large app bonjour" id="bonjour" hidden></div>
+  <header class="carte large hero app" id="hero" hidden></header>
+  <div class="large app stats" id="stats" hidden></div>
+
+  <section class="carte app" id="ajout" hidden>
+    <div class="rang" style="margin:0">
+      <button data-type="depense" aria-pressed="true">Je veux dépenser</button>
+      <button data-type="entree" aria-pressed="false">J'ai reçu</button>
+    </div>
+    <label>Montant en FCFA<input id="montant" inputMode="numeric" style="font-size:28px;font-weight:700" placeholder="0"></label>
+    <div class="rapides"><button data-plus="500">+500</button><button data-plus="1000">+1 000</button><button data-plus="5000">+5 000</button><button data-plus="10000">+10 000</button></div>
+    <div id="blocCat"><div style="margin-top:12px;font-weight:600">Catégorie</div><div class="cats" id="cats"></div></div>
+    <label><span id="qMotif">Pourquoi veux-tu dépenser cet argent ?</span><textarea id="motif" rows="3" maxlength="500"></textarea></label>
+    <div id="questions">
+      <div class="doux" style="margin-top:10px">Pour toi, c'est quoi ? (facultatif)</div>
+      <div class="rang" style="margin-top:4px">
+        <button data-besoin="indispensable" aria-pressed="false">Indispensable</button>
+        <button data-besoin="utile" aria-pressed="false">Utile</button>
+        <button data-besoin="envie" aria-pressed="false">Une envie</button>
+      </div>
+      <div class="rang">
+        <button data-coche="possede" aria-pressed="false">J'en ai déjà un qui marche</button>
+        <button data-coche="attendre" aria-pressed="false">Ça peut attendre</button>
+        <button data-coche="coup" aria-pressed="false">Décidé à l'instant</button>
+      </div>
+    </div>
+    <p id="trop" class="err" role="alert" hidden></p>
+    <div class="rang"><button class="plein" id="valider">Demander l'avis</button></div>
+    <div id="avis" aria-live="polite"></div>
+    <p id="info" role="status"></p>
+  </section>
+
+  <section class="carte app" id="indice" hidden></section>
+  <section class="carte app" id="point" hidden></section>
+  <section class="carte app" id="c1" hidden></section>
+  <section class="carte large app" id="c2" hidden></section>
+  <section class="carte app" id="c3" hidden></section>
+  <section class="carte app" hidden>
+    <div class="ligne"><h2 id="tDep">Dépenses</h2><select id="periode" aria-label="Période" style="width:auto"><option value="jour">Par jour</option><option value="mois">Par mois</option></select></div>
+    <div id="c4"></div>
+  </section>
+  <section class="carte large app" id="histo" hidden></section>
+
+  <details class="carte large app" id="reglages" hidden>
+    <summary><span id="icoReglages"></span> Budget, priorités et copie de secours</summary>
+    <p class="doux">Tout est enregistré automatiquement. La copie ci-dessous sert seulement à changer de version ou d'appareil.</p>
+    <label>Budget de départ<input id="budget" inputMode="numeric"></label>
+    <label>Priorités à financer, une par ligne (ex. : Loyer 30000)<textarea id="priorites" rows="3"></textarea></label>
+        <p id="infoReglages" role="status"></p>
+    <label>Copie de secours<textarea id="export" rows="3" readonly></textarea></label>
+    <label>Restaurer une sauvegarde (remplace tout)<textarea id="restaure1" rows="2"></textarea></label>
+    <div class="rang"><button data-act="restaurer" data-src="restaure1">Restaurer</button></div>
+  </details>
+</main>
+<nav class="app" id="nav" aria-label="Aller à" hidden></nav>
+
+<script>
+const $ = id => document.getElementById(id);
+const CLE = "mon-conseiller";
+const IC = {"utensils": "<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\" /> <path d=\"M7 2v20\" /> <path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7\" />", "bike": "<path d=\"M12 17.5v-2.672a2 2 0 0 0-.586-1.414l-2.006-2.006a.5.5 0 0 1 .053-.754l3.116-2.337a.5.5 0 0 1 .716.123l1.113 1.67a2 2 0 0 0 1.664.89H17\" /> <circle cx=\"16\" cy=\"5\" r=\"1\" fill=\"currentColor\" /> <circle cx=\"18.5\" cy=\"17.5\" r=\"3.5\" /> <circle cx=\"5.5\" cy=\"17.5\" r=\"3.5\" />", "house": "<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />", "heart-pulse": "<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\" /> <path d=\"M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27\" />", "graduation-cap": "<path d=\"M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z\" /> <path d=\"M22 10v6\" /> <path d=\"M6 12.5V16a6 3 0 0 0 12 0v-3.5\" />", "wifi": "<path d=\"M12 20h.01\" /> <path d=\"M2 8.82a15 15 0 0 1 20 0\" /> <path d=\"M5 12.859a10 10 0 0 1 14 0\" /> <path d=\"M8.5 16.429a5 5 0 0 1 7 0\" />", "trending-up": "<path d=\"M16 7h6v6\" /> <path d=\"m22 7-8.5 8.5-5-5L2 17\" />", "shirt": "<path d=\"M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23\" />", "scissors": "<circle cx=\"6\" cy=\"6\" r=\"3\" /> <path d=\"M8.12 8.12 12 12\" /> <path d=\"M20 4 8.12 15.88\" /> <circle cx=\"6\" cy=\"18\" r=\"3\" /> <path d=\"M14.8 14.8 20 20\" />", "smartphone": "<rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"2\" ry=\"2\" /> <path d=\"M12 18h.01\" />", "briefcase": "<path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\" /> <rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\" />", "hand-heart": "<path d=\"M11 14h2a2 2 0 0 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16\" /> <path d=\"m14.45 13.39 5.05-4.694C20.196 8 21 6.85 21 5.75a2.75 2.75 0 0 0-4.797-1.837.276.276 0 0 1-.406 0A2.75 2.75 0 0 0 11 5.75c0 1.2.802 2.248 1.5 2.946L16 11.95\" /> <path d=\"m2 15 6 6\" /> <path d=\"m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a1 1 0 0 0-2.75-2.91\" />", "party-popper": "<path d=\"M10 2.015a3 3 0 0 1 .836 3.216\" /> <path d=\"M14.53 8.849c0-.798.37-1.596 1.755-1.596 1.126 0 1.855-.515 1.855-1.684C18.153 2.948 20.6 2 22 2\" /> <path d=\"M15 2h.01\" /> <path d=\"M21 16h.01\" /> <path d=\"M22 11.764a3 3 0 0 0-4.246.247\" /> <path d=\"M22 7h.01\" /> <path d=\"M3.828 15.828 8.13 20.13\" /> <path d=\"m5.46 11.462 7.001 7\" /> <path d=\"M6 3h.01\" /> <path d=\"M6.591 8.465a1 1 0 0 1 1.585-.249l7.595 7.454a1 1 0 0 1-.341 1.646l-12.134 4.68A1 1 0 0 1 2 20.713L6.54 8.579z\" />", "dices": "<rect width=\"12\" height=\"12\" x=\"2\" y=\"10\" rx=\"2\" ry=\"2\" /> <path d=\"m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6\" /> <path d=\"M6 18h.01\" /> <path d=\"M10 14h.01\" /> <path d=\"M15 6h.01\" /> <path d=\"M18 9h.01\" />", "package": "<path d=\"M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z\" /> <path d=\"M12 22V12\" /> <polyline points=\"3.29 7 12 12 20.71 7\" /> <path d=\"m7.5 4.27 9 5.15\" />", "banknote": "<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" /> <path d=\"M6 12h.01M18 12h.01\" />", "wallet": "<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\" /> <path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\" />", "cloud-check": "<path d=\"m17 15-5.5 5.5L9 18\" /> <path d=\"M5.516 16.07A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 3.501 7.327\" />", "cloud-off": "<path d=\"M10.94 5.274A7 7 0 0 1 15.71 10h1.79a4.5 4.5 0 0 1 4.222 6.057\" /> <path d=\"M18.796 18.81A4.5 4.5 0 0 1 17.5 19H9A7 7 0 0 1 5.79 5.78\" /> <path d=\"m2 2 20 20\" />", "target": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <circle cx=\"12\" cy=\"12\" r=\"6\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" />", "triangle-alert": "<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /> <path d=\"M12 9v4\" /> <path d=\"M12 17h.01\" />", "shield-check": "<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /> <path d=\"m9 12 2 2 4-4\" />", "arrow-down-left": "<path d=\"M17 7 7 17\" /> <path d=\"M17 17H7V7\" />", "arrow-up-right": "<path d=\"M7 7h10v10\" /> <path d=\"M7 17 17 7\" />", "calendar-days": "<path d=\"M8 2v3\" /> <path d=\"M16 2v3\" /> <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /> <path d=\"M3 9h18\" /> <path d=\"M8 13h.01\" /> <path d=\"M12 13h.01\" /> <path d=\"M16 13h.01\" /> <path d=\"M8 17h.01\" /> <path d=\"M12 17h.01\" /> <path d=\"M16 17h.01\" />", "calendar-check": "<path d=\"M8 2v3\" /> <path d=\"M16 2v3\" /> <rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\" /> <path d=\"M3 9h18\" /> <path d=\"m9 15 2 2 4-4\" />", "sprout": "<path d=\"M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3\" /> <path d=\"M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4\" /> <path d=\"M5 21h14\" />", "circle-check": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m16 9-5.5 5.5L8 12\" />", "circle-help": "<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5\" /> <path d=\"M12 17h.01\" />", "hand": "<path d=\"M18 11V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2\" /> <path d=\"M14 10V4a2 2 0 0 0-2-2 2 2 0 0 0-2 2v2\" /> <path d=\"M10 10.5V6a2 2 0 0 0-2-2 2 2 0 0 0-2 2v8\" /> <path d=\"M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15\" />", "settings": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />", "plus": "<path d=\"M5 12h14\" /> <path d=\"M12 5v14\" />", "chart-pie": "<path d=\"M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z\" /> <path d=\"M21.21 15.89A10 10 0 1 1 8 2.83\" />", "history": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /> <path d=\"M3 3v5h5\" /> <path d=\"M12 7v5l4 2\" />", "layout-dashboard": "<rect width=\"7\" height=\"9\" x=\"3\" y=\"3\" rx=\"1\" /> <rect width=\"7\" height=\"5\" x=\"14\" y=\"3\" rx=\"1\" /> <rect width=\"7\" height=\"9\" x=\"14\" y=\"12\" rx=\"1\" /> <rect width=\"7\" height=\"5\" x=\"3\" y=\"16\" rx=\"1\" />", "gauge": "<path d=\"m12 14 4-4\" /> <path d=\"M3.34 19a10 10 0 1 1 17.32 0\" />", "trending-down": "<path d=\"M16 17h6v-6\" /> <path d=\"m22 17-8.5-8.5-5 5L2 7\" />", "chart-column": "<path d=\"M3 3v16a2 2 0 0 0 2 2h16\" /> <path d=\"M18 17V9\" /> <path d=\"M13 17V5\" /> <path d=\"M8 17v-3\" />", "lightbulb": "<path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\" /> <path d=\"M9 18h6\" /> <path d=\"M10 22h4\" />"};
+const ico = n => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+const INFOS = {"Alimentation":["utensils","#f08c00"],"Transport":["bike","#0b9e8a"],"Logement":["house","#a0663a"],"Santé":["heart-pulse","#e8435a"],"Éducation":["graduation-cap","#3f7d20"],"Communication":["wifi","#0fa3a3"],"Investissement":["trending-up","#0f9d63"],"Vêtements":["shirt","#e8588c"],"Beauté":["scissors","#e0567a"],"Équipement":["smartphone","#57606a"],"Travail et projets":["briefcase","#8a6d3b"],"Famille et dons":["hand-heart","#e8710a"],"Loisirs":["party-popper","#f0b400"],"Jeux d'argent":["dices","#c92a2a"],"Autre":["package","#868e96"],"Revenu":["banknote","#0f9d63"]};
+const CATS = Object.keys(INFOS).filter(c => c !== "Revenu");
+const info = c => INFOS[c] || INFOS.Autre;
+let catChoisie = null;
+const COULEURS = ["#087f5b","#f4b323","#12926a","#d4533f","#a0663a","#0b9e8a","#c2527f","#7a8b2e","#8a8fa8"];
+const VERDICTS = {justifiee:["Dépense justifiée","var(--vert)"],prudence:["Réfléchis encore","var(--ambre)"],deconseillee:["Je te le déconseille","var(--rouge)"]};
+
+let derniere = null, affiche = 0, data = null, peutSauver = true, type = "depense", besoin = null, avis = null, edition = null, aSupprimer = null, nb = 15;
+const coches = {possede:false, attendre:false, coup:false};
+
+const fcfa = n => Math.round(n).toLocaleString("fr-FR") + " F";
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const chiffres = s => Number(String(s).replace(/\D/g, "").slice(0, 12));
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/’/g, "'");
+const jour = d => { const x = new Date(d); return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,"0")}-${String(x.getDate()).padStart(2,"0")}`; };
+const local = d => new Date(new Date(d) - new Date(d).getTimezoneOffset()*60000).toISOString().slice(0,16);
+const somme = l => l.reduce((t,o) => t + o.montant, 0);
+const validees = (ops = data.ops) => ops.filter(o => o.statut === "validee");
+const depenses = () => validees().filter(o => o.type === "depense");
+const soldeDe = d => d.budget + d.ops.filter(o => o.statut === "validee").reduce((t,o) => t + (o.type === "entree" ? o.montant : -o.montant), 0);
+const reserve = () => somme(data.priorites);
+
+/* ---------- Le conseiller : des règles, pas d'IA ---------- */
+// Ordre important : la première catégorie reconnue l'emporte
+const MOTS = [
+  ["Jeux d'argent", /\b(paris? sportifs?|parier|miser|mise sur|1xbet|betpawa|betclic|1win|casino|loto|pmu)\b/],
+  ["Santé", /\b(medicament|pharmacie|hopital|docteur|medecin|soins?|consultation|malade|maladie|ordonnance|dentiste|palu)/],
+  ["Éducation", /\b(ecole|universite|scolarite|inscription|formation|cours|livres?|fournitures|examen|concours|memoire|soutenance|campus)\b/],
+  ["Logement", /\b(loyer|electricite|sbee|soneb|facture d'eau|gaz|caution|maison)\b/],
+  ["Alimentation", /\b(manger|nourriture|repas|riz|au marche|courses|vivres|dejeuner|diner|petit dej|maquis|restaurant|boisson|pain)/],
+  ["Transport", /\b(transport|zem|zemidjan|taxi|bus|essence|carburant|moto|billet|deplacement)/],
+  ["Communication", /\b(forfait|internet|credit|data|connexion|recharge|mtn|moov|celtiis|orange|wifi)\b/],
+  ["Investissement", /\b(invest|placement|epargne|tontine|crypto|bitcoin|actions en bourse|terrain|elevage|stock de marchandise)/],
+  ["Famille et dons", /\b(famille|maman|papa|mere|pere|frere|soeur|don|aider|offrande|dime|cotisation|ceremonie)\b/],
+  ["Vêtements", /\b(habits?|vetements?|chaussures?|baskets?|chemise|pantalon|robe|t-shirt|montre)\b/],
+  ["Beauté", /\b(coiffure|coiffeur|parfum|tresses|salon|maquillage|creme)\b/],
+  ["Équipement", /\b(telephone|portable|iphone|samsung|ordinateur|pc|laptop|ecouteurs|casque|chargeur|tele|frigo|ventilateur|appareil|tablette)\b/],
+  ["Travail et projets", /\b(projet|boutik|travail|client|boulot|stage|emploi|domaine|hebergement|serveur|business|vente)/],
+  ["Loisirs", /\b(sortie|fete|cinema|jeux?|plage|boite|bar|netflix|abonnement|voyage|amis)\b/],
+];
+
+function detecter(motif) { return (MOTS.find(([, r]) => r.test(norm(motif))) || ["Autre"])[0]; }
+function conseiller(montant, motif) {
+  const t = norm(motif);
+  const trouve = detecter(motif);
+  const categorie = trouve === "Jeux d'argent" ? trouve : catChoisie || trouve;
+  const invest = categorie === "Investissement";
+  const jeu = categorie === "Jeux d'argent";
+  const casse = /(ne (marche|fonctionne) (plus|pas)|\bcasse|en panne|\bgate|\bvole\b|\bperdu|\bfini\b|\bepuise)/.test(t);
+  const possede = !casse && (coches.possede || /(marche (encore|bien|toujours)|fonctionne (encore|bien|toujours|parfaitement))/.test(t));
+  const envieDite = /\b(envie|plaisir|me faire kiffer|kiff|dernier modele|a la mode|frimer|style)\b/.test(t);
+  const vital = ["Santé","Éducation","Logement","Alimentation","Transport"].includes(categorie) && !envieDite && !/\b(maquis|restaurant|boisson)\b/.test(t);
+  const niveau = besoin || (envieDite || categorie === "Loisirs" ? "envie" : vital || casse ? "indispensable" : "utile");
+  const essentiel = !jeu && !invest && !possede && niveau === "indispensable";
+  const impulsive = coches.coup || jeu || (niveau === "envie" && /(tout de suite|maintenant|promo|solde|occasion a saisir)/.test(t));
+
+  const solde = soldeDe(data), apres = solde - montant, part = montant / solde;
+  const maint = Date.now(), recentes = depenses().filter(o => maint - new Date(o.date) < 30*864e5);
+  const auj = somme(depenses().filter(o => jour(o.date) === jour(maint)));
+  const similaires = recentes.filter(o => o.categorie === categorie && maint - new Date(o.date) < 7*864e5);
+  let points = 0; const raisons = [];
+  const ajouter = (p, r) => { points += p; if (r) raisons.push(r); };
+
+  if (invest) {
+    if (/(doubl|tripl|garanti|argent facile|gain rapide|sans risque|100 ?%)/.test(t)) ajouter(5, "Gains garantis ou rapides : méfie-toi, c'est souvent une arnaque.");
+    ajouter(1, "Investissement : n'y mets que de l'argent dont tu n'as pas besoin, et vérifie comment il te rapporte.");
+  }
+  if (jeu) ajouter(6, "C'est de l'argent mis en jeu : tu peux tout perdre. Ne compte pas dessus pour en gagner.");
+  else if (!invest && niveau === "envie") ajouter(3, "C'est une envie, pas un besoin.");
+  else if (essentiel) ajouter(-1, "Ça répond à un vrai besoin.");
+  if (possede) ajouter(4, "Tu en as déjà un qui fonctionne.");
+  if (coches.attendre) ajouter(2, "Tu dis toi-même que ça peut attendre : attends 48 h.");
+  if (coches.coup) ajouter(2, "Tu viens de le décider. Laisse passer une nuit.");
+  if (part > .5) ajouter(essentiel ? 1 : 3, `Cet achat prend ${Math.round(part*100)} % de ton solde.`);
+  else if (part > .25) ajouter(essentiel ? 0 : 2, `Cet achat prend ${Math.round(part*100)} % de ton solde.`);
+  else if (part > .1) ajouter(essentiel ? 0 : 1, `Cet achat prend ${Math.round(part*100)} % de ton solde.`);
+  if (reserve() > 0 && apres < reserve()) ajouter(essentiel ? 2 : 3, `Il te resterait ${fcfa(apres)}, moins que les ${fcfa(reserve())} de tes priorités.`);
+  const moyenne = somme(recentes) / 30;
+  if (auj > 0 && auj + montant > Math.max(2*moyenne, solde*.15)) ajouter(essentiel ? 0 : 1, `Tu as déjà dépensé ${fcfa(auj)} aujourd'hui. Ralentis.`);
+  if (!essentiel && similaires.length >= 3) ajouter(2, `${similaires.length} dépenses « ${categorie} » ces 7 derniers jours.`);
+
+  const verdict = points >= 4 ? "deconseillee" : points >= 2 ? "prudence" : "justifiee";
+  if (!raisons.length) raisons.push("Le montant reste raisonnable par rapport à ton solde.");
+  return {verdict, raisons, categorie, essentiel, impulsive};
+}
+
+function discipline() {
+  const maint = Date.now();
+  const an = data.ops.filter(o => o.type === "depense" && o.verdict && maint - new Date(o.date) < 30*864e5);
+  if (!an.length) return null;
+  const f = validees(an), total = somme(f);
+  const nonEss = total ? somme(f.filter(o => !o.essentiel && o.categorie !== "Investissement"))/total : 0;
+  const imp = f.length ? f.filter(o => o.impulsive).length/f.length : 0;
+  const vetos = f.filter(o => o.veto && !o.essentiel).reduce((t,o) => t + (o.verdict === "deconseillee" ? 6 : 2), 0);
+  const suivis = an.filter(o => o.statut === "abandonnee" && o.verdict !== "justifiee").length;
+  const mois = new Set(validees().filter(o => o.type === "entree" && maint - new Date(o.date) < 90*864e5).map(o => jour(o.date).slice(0,7))).size;
+  const lignes = [["Base",85],["Dépenses non essentielles",-Math.round(30*nonEss)],["Achats impulsifs",-Math.round(25*imp)],["Vetos contre un conseil",-Math.min(25,vetos)],["Conseils suivis",Math.min(15,3*suivis)],["Régularité des entrées",3*Math.min(3,mois)]];
+  return {score: Math.max(0, Math.min(100, lignes.reduce((t,l) => t + l[1], 0))), lignes};
+}
+
+/* ---------- Sauvegarde locale automatique ---------- */
+function alerte(m) {
+  $("alerte").textContent = m;
+  $("alerte").hidden = !m;
+}
+
+async function charger() {
+  try {
+    const sauvegarde = localStorage.getItem(CLE);
+
+    if (sauvegarde !== null) {
+      const chargee = JSON.parse(sauvegarde);
+      const entier = v => Number.isSafeInteger(v) && v >= 0;
+
+      if (!chargee || !entier(chargee.budget) ||
+          !Array.isArray(chargee.priorites) ||
+          !Array.isArray(chargee.ops) ||
+          !chargee.priorites.every(p => p && entier(p.montant) && typeof p.nom === "string") ||
+          !chargee.ops.every(o => o && entier(o.montant) &&
+            typeof o.id === "string" &&
+            ["depense","entree"].includes(o.type) &&
+            typeof o.motif === "string" &&
+            typeof o.categorie === "string" &&
+            !isNaN(Date.parse(o.date)))) {
+        throw new Error("Sauvegarde invalide");
+      }
+
+      data = chargee;
+      data.ops.forEach(o => {
+        if (o.categorie === "Habillement") o.categorie = "Vêtements";
+      });
+    }
+
+    peutSauver = true;
+    afficher();
+  } catch (e) {
+    peutSauver = false;
+    data = null;
+    alerte("Impossible de lire la sauvegarde. Tes anciennes données ne seront pas écrasées. Recharge la page ou restaure une copie de secours depuis l'écran d'accueil.");
+    $("accueil").hidden = false;
+    document.querySelectorAll(".app").forEach(el => el.hidden = true);
+  }
+}
+
+async function sauver(nouveau, restaurationManuelle = false) {
+  if (soldeDe(nouveau) < 0) return "Impossible : ton solde deviendrait négatif.";
+
+  if (!peutSauver && !restaurationManuelle) {
+    return "La sauvegarde automatique est bloquée pour protéger tes anciennes données. Restaure une copie de secours pour reprendre.";
+  }
+
+  try {
+    localStorage.setItem(CLE, JSON.stringify(nouveau));
+    data = nouveau;
+    peutSauver = true;
+    derniere = new Date();
+    alerte("");
+    afficher();
+    return "";
+  } catch (e) {
+    peutSauver = false;
+    return "La sauvegarde a échoué. Vérifie l'espace disponible sur ton appareil. Tes données précédentes sont conservées.";
+  }
+}
+const copie = () => JSON.parse(JSON.stringify(data));
+
+/* ---------- Graphiques en SVG ---------- */
+function camembert(id, titre, parts) {
+  const total = parts.reduce((t,p) => t + p.v, 0);
+  if (!total) return $(id).innerHTML = `<h2>${ico("chart-pie")}${titre}</h2><p class="doux">Rien à afficher pour l'instant.</p>`;
+  let debut = 25;
+  const arcs = parts.map((p,i) => { const l = 100*p.v/total; const a = `<circle cx="21" cy="21" r="15.915" fill="none" stroke="${p.c || COULEURS[i%9]}" stroke-width="7" stroke-dasharray="${l} ${100-l}" stroke-dashoffset="${debut}"/>`; debut -= l; return a; }).join("");
+  $(id).innerHTML = `<h2>${ico("chart-pie")}${titre}</h2><svg viewBox="0 0 42 42" style="max-width:190px;margin:auto" role="img" aria-label="${titre}">${arcs}</svg>` +
+    parts.map((p,i) => `<div class="legende"><i style="background:${p.c || COULEURS[i%9]}"></i><span>${esc(p.n)}</span><b>${fcfa(p.v)}</b><small class="doux">${Math.round(100*p.v/total)} %</small></div>`).join("");
+}
+const court = v => new Intl.NumberFormat("fr-FR", {notation:"compact"}).format(v);
+function graphe(points, barres) {
+  const max = Math.max(1, ...points.map(p => p.v)), n = points.length, W = 320;
+  const x = i => barres ? 38 + (i+.5)*(W-42)/n : 38 + (n === 1 ? 0 : i*(W-58)/(n-1));
+  const y = v => 140 - 125*v/max;
+  let s = `<text x="0" y="18">${court(max)}</text><text x="0" y="143">0</text><line x1="36" x2="${W}" y1="140" y2="140" stroke="var(--trait)"/>`;
+  if (barres) s += points.map((p,i) => `<rect x="${x(i)-(W-42)/n*.35}" y="${y(p.v)}" width="${(W-42)/n*.7}" height="${140-y(p.v)}" rx="2" fill="var(--action)"><title>${p.l} : ${fcfa(p.v)}</title></rect>`).join("");
+  else s += `<polyline fill="none" stroke="var(--action)" stroke-width="3" points="${points.map((p,i) => `${x(i)},${y(p.v)}`).join(" ")}"/>` + points.map((p,i) => `<circle cx="${x(i)}" cy="${y(p.v)}" r="3" fill="var(--action)"><title>${p.l} : ${fcfa(p.v)}</title></circle>`).join("");
+  const pas = Math.ceil(n/6);
+  s += points.map((p,i) => (n-1-i) % pas ? "" : `<text x="${x(i)}" y="156" text-anchor="middle">${p.l}</text>`).join("");
+  return `<svg viewBox="0 0 ${W} 160">${s}</svg>`;
+}
+function series() {
+  const unite = $("periode").value, n = unite === "jour" ? 14 : 6, d = new Date();
+  return Array.from({length:n}, (_,i) => {
+    const k = n-1-i;
+    const c = jour(unite === "jour" ? new Date(d.getFullYear(), d.getMonth(), d.getDate()-k) : new Date(d.getFullYear(), d.getMonth()-k, 1)).slice(0, unite === "jour" ? 10 : 7);
+    return {l: unite === "jour" ? `${c.slice(8)}/${c.slice(5,7)}` : `${c.slice(5)}/${c.slice(2,4)}`, v: somme(depenses().filter(o => jour(o.date).startsWith(c)))};
+  });
+}
+
+/* ---------- Affichage ---------- */
+function point(solde, dep) {
+  const maint = Date.now(), recentes = dep.filter(o => maint - new Date(o.date) < 30*864e5);
+  const ligne = (i, c, t) => `<div><span class="puce" style="--c:${c}">${ico(i)}</span><span>${t}</span></div>`;
+  let l = [];
+  if (!recentes.length) l = [ligne("lightbulb","#c98a00","Enregistre tes dépenses : je te montrerai ton rythme et ce qui te coûte le plus.")];
+  else {
+    const premier = Math.min(...recentes.map(o => +new Date(o.date)));
+    const jours = Math.min(30, Math.floor((maint-premier)/864e5) + 1), parJour = somme(recentes)/jours;
+    const cat = {}; recentes.forEach(o => cat[o.categorie] = (cat[o.categorie]||0) + o.montant);
+    const [nom, v] = Object.entries(cat).sort((a,b) => b[1]-a[1])[0];
+    l.push(ligne(info(nom)[0], info(nom)[1], `<b>${esc(nom)}</b> te coûte le plus : ${fcfa(v)} sur 30 jours.`));
+    if (jours >= 7) l.push(ligne("trending-down","#f4623a", `Tu dépenses en moyenne <b>${fcfa(parJour)}</b> par jour.`));
+    l.push(ligne("calendar-days","#12a071", jours >= 7 ? `À ce rythme, ton solde tient environ <b>${Math.floor(solde/parJour)} jours</b>.` : "Après 7 jours de suivi, je t'indiquerai combien de temps ton solde peut tenir."));
+  }
+  $("point").innerHTML = `<h2>${ico("lightbulb")}Ton point</h2><div class="conseils">${l.join("")}</div>`;
+}
+function compter(cible) {
+  const depart = affiche, t0 = performance.now(); affiche = cible;
+  if (depart === cible || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  const pas = t => { const k = Math.min(1, (t-t0)/700), el = $("leSolde"); if (affiche !== cible || !el) return; el.textContent = fcfa(depart + (cible-depart)*(1-(1-k)**3)); if (k < 1) requestAnimationFrame(pas); };
+  requestAnimationFrame(pas);
+}
+function dessinerCats() {
+  const auto = $("motif").value.trim() ? detecter($("motif").value) : null, actif = auto === "Jeux d'argent" ? auto : catChoisie || auto;
+  $("cats").innerHTML = CATS.map(c => `<button data-cat="${esc(c)}" aria-pressed="${c === actif}" style="--c:${info(c)[1]}">${ico(info(c)[0])}${c}</button>`).join("");
+}
+function fete() {
+  for (let i = 0; i < 18; i++) {
+    const e = document.createElement("span"), t = 14 + Math.random()*34; e.className = "bulle";
+    e.style.cssText = `width:${t}px;height:${t}px;left:${Math.random()*90}vw;animation-delay:${Math.random()*.5}s;--c:${["#25b981","#ff8a65","#ffc93c","#a6d34a"][i%4]}`;
+    document.body.append(e); setTimeout(() => e.remove(), 2500);
+  }
+}
+function afficher() {
+  $("accueil").hidden = !!data;
+  document.querySelectorAll(".app").forEach(e => e.hidden = !data);
+  if (!data) return;
+  const solde = soldeDe(data), dep = depenses(), auj = jour(Date.now()), res = reserve();
+  const economise = somme(data.ops.filter(o => o.statut === "abandonnee" && o.verdict !== "justifiee"));
+  document.body.classList.add("pret");
+  const entrees = somme(validees().filter(o => o.type === "entree")), depense = somme(dep);
+  const mois = somme(dep.filter(o => jour(o.date).slice(0,7) === auj.slice(0,7)));
+  const part = data.budget + entrees ? Math.max(0, Math.round(100*solde/(data.budget + entrees))) : 0;
+  $("bonjour").innerHTML = `<div><span class="doux">${new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})}</span><b>${new Date().getHours() < 17 ? "Bonjour" : "Bonsoir"}</b></div><span class="pastille">${peutSauver ? ico("cloud-check") + "Sauvegarde automatique" : ico("cloud-off") + "Non sauvegardé"}</span>`;
+  let cumul = data.budget; const trace = [cumul];
+  validees().slice().sort((x,y) => new Date(x.date)-new Date(y.date)).forEach(o => trace.push(cumul += o.type === "entree" ? o.montant : -o.montant));
+  if (trace.length === 1) trace.push(cumul);
+  const haut = Math.max(...trace, 1), pts = trace.map((v,i) => `${i*300/(trace.length-1)},${50-44*v/haut}`).join(" ");
+  $("hero").innerHTML = `<div class="doux">${ico("wallet")} Solde disponible</div><div class="solde" id="leSolde">${fcfa(solde)}</div>
+    <div class="reste"><div style="width:${part}%"></div></div><div class="ligne doux"><span>${part} % encore disponible</span><span style="white-space:nowrap">sur ${fcfa(data.budget + entrees)}</span></div>
+    <div class="mini"><svg viewBox="0 0 300 54" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,54 ${pts} 300,54" fill="#12a07122"/><polyline points="${pts}" fill="none" stroke="#12a071" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg></div>` +
+    (res ? `<span class="pastille">${solde >= res ? ico("target") + "Libre après priorités : " + fcfa(solde-res) : ico("triangle-alert") + "Il manque " + fcfa(res-solde) + " pour tes priorités"}</span>` : "") +
+    (economise ? `<span class="pastille">${ico("shield-check")}Économisé : ${fcfa(economise)}</span>` : "");
+  $("stats").innerHTML = [["arrow-down-left","Entrées",entrees,"#12a071"],["arrow-up-right","Dépenses",depense,"#f4623a"],["calendar-check","Aujourd'hui",somme(dep.filter(o => jour(o.date) === auj)),"#e8a100"],["calendar-days","Ce mois",mois,"#e0567a"]]
+    .map(([i,l,v,c]) => `<div style="--c:${c}">${ico(i)}<b>${fcfa(v)}</b><span>${l}</span></div>`).join("");
+  compter(solde);
+  point(solde, dep);
+  $("tDep").innerHTML = ico("chart-column") + "Dépenses";
+
+  const d = discipline(), coul = d && (d.score >= 70 ? "var(--vert)" : d.score >= 45 ? "var(--ambre)" : "var(--rouge)");
+  $("indice").innerHTML = `<h2>${ico("gauge")}Discipline financière</h2>` + (!d ? `<p style="font-size:44px;margin:0;text-align:center;color:var(--vert)">${ico("sprout")}</p><p class="doux">Ton indice apparaîtra après ta première dépense analysée.</p>` :
+    `<div class="anneau"><svg viewBox="0 0 42 42"><circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--trait)" stroke-width="5"/><circle cx="21" cy="21" r="15.915" fill="none" stroke="${coul}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${d.score} ${100-d.score}" stroke-dashoffset="25"/></svg><div><b style="color:${coul}">${d.score}</b><span class="doux">sur 100</span></div></div>
+    <p style="text-align:center;font-weight:800">${d.score >= 70 ? "Tu gères bien" : d.score >= 45 ? "Peut mieux faire" : "Attention à tes habitudes"}</p><details><summary>Voir le calcul (30 jours)</summary>${d.lignes.map(([l,v]) => `<div class="ligne"><span>${l}</span><b>${v>0?"+":""}${v}</b></div>`).join("")}</details>`);
+
+  camembert("c1", "Disponible et dépensé", [{n:"Disponible",v:solde,c:"#12a071"},{n:"Dépensé",v:somme(dep),c:"#ff7a59"}]);
+  const parCat = {}; dep.forEach(o => (parCat[o.categorie] ||= []).push(o));
+  const cats = Object.entries(parCat).map(([n,l]) => ({n, v:somme(l), nb:l.length, c:info(n)[1]})).sort((a,b) => b.v-a.v);
+  const total = somme(dep);
+  camembert("c2", "Où part ton argent", cats);
+  if (cats.length) {
+    $("c2").querySelectorAll(".legende").forEach(e => e.remove());
+    $("c2").innerHTML += `<div class="tuiles">` + cats.map(c => `<div class="tuile" style="--c:${c.c}">${ico(info(c.n)[0])} ${esc(c.n)}<b>${fcfa(c.v)}</b><small class="doux">${Math.round(100*c.v/total)} %, ${c.nb} dépense${c.nb>1?"s":""}</small><div class="barre"><div style="width:${100*c.v/total}%"></div></div></div>`).join("") + `</div>`;
+  }
+
+  let s = data.budget; const parJour = new Map();
+  validees().slice().sort((a,b) => new Date(a.date)-new Date(b.date)).forEach(o => { s += o.type === "entree" ? o.montant : -o.montant; const j = jour(o.date); parJour.set(j, s); });
+  $("c3").innerHTML = `<h2>${ico("trending-down")}Évolution du solde</h2>` + graphe([{l:"Départ",v:data.budget}, ...[...parJour].map(([j,v]) => ({l:`${j.slice(8)}/${j.slice(5,7)}`,v}))], false);
+  $("c4").innerHTML = graphe(series(), true);
+  historique();
+
+  $("budget").value = data.budget;
+  $("priorites").value = data.priorites.map(p => `${p.nom} ${p.montant}`).join("\n");
+  $("export").value = JSON.stringify(data);
+  verifier();
+}
+
+function historique() {
+  const liste = data.ops.slice().sort((a,b) => new Date(b.date)-new Date(a.date));
+  $("histo").innerHTML = `<h2>${ico("history")}Historique</h2><p id="errHisto" class="err" role="alert"></p>` + (liste.length ? "" : `<p class="doux">Ajoute une première opération pour la voir ici.</p>`) +
+    liste.slice(0,nb).map(o => {
+      if (edition === o.id) return `<div class="op"><div class="corps"><input id="eM" aria-label="Montant" inputMode="numeric" value="${o.montant}"><textarea id="eT" aria-label="Motif">${esc(o.motif)}</textarea>` +
+        (o.type === "depense" ? `<select id="eC" aria-label="Catégorie">${CATS.map(c => `<option ${c === o.categorie ? "selected" : ""}>${c}</option>`).join("")}</select>` : "") +
+        `<input id="eD" aria-label="Date" type="datetime-local" value="${local(o.date)}"><div class="rang"><button class="plein" data-act="ok" data-id="${o.id}">Enregistrer</button><button data-act="annuler">Annuler</button></div></div></div>`;
+      return `<div class="op"><span class="puce" style="--c:${info(o.categorie)[1]}">${ico(info(o.categorie)[0])}</span><div class="corps"><div class="ligne"><b>${esc(o.motif)}</b><b style="white-space:nowrap;${o.statut === "abandonnee" ? "text-decoration:line-through;opacity:.6" : o.type === "entree" ? "color:var(--vert)" : ""}">${o.type === "entree" ? "+" : "−"} ${fcfa(o.montant)}</b></div>
+        <div class="doux">${new Date(o.date).toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"})}, ${esc(o.categorie)}${o.statut === "abandonnee" ? ", <b>abandonnée</b>" : o.veto ? ", <b class='err'>veto utilisé</b>" : o.verdict ? ", validée" : ""}</div>
+        ${o.avis ? `<details class="doux"><summary>Avis : ${VERDICTS[o.verdict][0]}</summary>${esc(o.avis)}${o.modifie ? "<br>Opération modifiée après cet avis." : ""}</details>` : ""}
+        <button class="lien" data-act="modifier" data-id="${o.id}">Modifier</button><button class="lien err" data-act="supprimer" data-id="${o.id}">${aSupprimer === o.id ? "Confirmer la suppression" : "Supprimer"}</button></div></div>`;
+    }).join("") + (liste.length > nb ? `<button data-act="plus">Voir plus</button>` : "");
+}
+
+/* ---------- Actions ---------- */
+function verifier() {
+  const m = chiffres($("montant").value), trop = data && type === "depense" && m > soldeDe(data);
+  $("trop").hidden = !trop;
+  if (trop) $("trop").textContent = `Solde insuffisant : il te reste ${fcfa(soldeDe(data))}.`;
+  $("valider").disabled = !(m > 0 && $("motif").value.trim() && !trop);
+}
+function effacerAvis() { avis = null; $("avis").innerHTML = ""; $("valider").hidden = false; $("info").textContent = ""; verifier(); }
+function presser() {
+  document.querySelectorAll("[data-besoin]").forEach(b => b.setAttribute("aria-pressed", b.dataset.besoin === besoin));
+  document.querySelectorAll("[data-coche]").forEach(b => b.setAttribute("aria-pressed", coches[b.dataset.coche]));
+  dessinerCats();
+}
+function raz() { $("montant").value = $("motif").value = ""; besoin = null; catChoisie = null; for (const k in coches) coches[k] = false; presser(); effacerAvis(); }
+
+async function enregistrer(champs, message) {
+  const n = copie();
+  n.ops.push({id: Date.now().toString(36) + Math.random().toString(36).slice(2,6), type, montant: chiffres($("montant").value), motif: $("motif").value.trim(), statut:"validee", date: new Date().toISOString(), ...champs});
+  document.querySelectorAll("#avis button, #valider").forEach(b => b.disabled = true);
+  const err = await sauver(n);
+  if (!err) { raz(); if (champs.statut === "abandonnee" && champs.verdict !== "justifiee") fete(); } else document.querySelectorAll("#avis button").forEach(b => b.disabled = false);
+  $("info").textContent = err || message;
+  verifier();
+}
+
+$("valider").onclick = () => {
+  if (type === "entree") return enregistrer({categorie:"Revenu"}, "Entrée ajoutée à ton solde.");
+  const montant = chiffres($("montant").value);
+  avis = conseiller(montant, $("motif").value);
+  const [titre, c] = VERDICTS[avis.verdict], visage = {justifiee:"circle-check",prudence:"circle-help",deconseillee:"hand"}[avis.verdict], ok = avis.verdict === "justifiee";
+  $("valider").hidden = true; $("info").textContent = "";
+  $("avis").innerHTML = `<div class="avis" style="--v:${c}"><div class="tete">${ico(visage)}<h3>${titre}</h3></div><ul>${avis.raisons.map(r => `<li>${esc(r)}</li>`).join("")}</ul><div class="doux">${ico(info(avis.categorie)[0])} ${avis.categorie}. Solde après achat : ${fcfa(soldeDe(data)-montant)}.</div>
+    <div class="rang"><button class="plein" data-act="${ok ? "depenser" : "suivre"}">${ok ? "Enregistrer la dépense" : "Suivre le conseil"}</button><button data-act="${ok ? "suivre" : "depenser"}">${ok ? "Abandonner" : "Utiliser mon veto"}</button></div></div>`;
+};
+
+document.addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const {act, id, type: t, besoin: bes, coche, cat, plus, va} = b.dataset;
+  if (plus) { $("montant").value = chiffres($("montant").value) + Number(plus); effacerAvis(); }
+  if (va) { const cible = $(va); if (va === "reglages") cible.open = true; cible.scrollIntoView({behavior:"smooth"}); }
+  if (cat) { catChoisie = cat; effacerAvis(); dessinerCats(); }
+  if (t) {
+    type = t; document.querySelectorAll("[data-type]").forEach(x => x.setAttribute("aria-pressed", x === b));
+    $("questions").hidden = $("blocCat").hidden = t === "entree";
+    $("qMotif").textContent = t === "entree" ? "D'où vient cet argent ?" : "Pourquoi veux-tu dépenser cet argent ?";
+    effacerAvis(); $("valider").textContent = t === "entree" ? "Ajouter à mon solde" : "Demander l'avis";
+  }
+  if (bes) { besoin = besoin === bes ? null : bes; presser(); effacerAvis(); }
+  if (coche) { coches[coche] = !coches[coche]; presser(); effacerAvis(); }
+  if (act === "suivre" || act === "depenser") {
+    const suivre = act === "suivre", veto = !suivre && avis.verdict !== "justifiee";
+    enregistrer({categorie:avis.categorie, verdict:avis.verdict, avis:avis.raisons.join(" "), essentiel:avis.essentiel, impulsive:avis.impulsive, veto, statut: suivre ? "abandonnee" : "validee"},
+      suivre ? "Dépense abandonnée. L'argent reste sur ton solde." : veto ? "Dépense enregistrée avec ton veto." : "Dépense enregistrée.");
+  }
+  if (act === "modifier") { edition = id; historique(); }
+  if (act === "annuler") { edition = null; historique(); }
+  if (act === "plus") { nb += 30; historique(); }
+  if (act === "supprimer") {
+    if (aSupprimer !== id) { aSupprimer = id; return historique(); }
+    const n = copie(); n.ops = n.ops.filter(o => o.id !== id); aSupprimer = null;
+    const err = await sauver(n); if (err) { historique(); $("errHisto").textContent = err; }
+  }
+  if (act === "ok") {
+    const n = copie(), o = n.ops.find(x => x.id === id), m = chiffres($("eM").value), motif = $("eT").value.trim(), date = $("eD").value;
+    if (!m || !motif || !date) return $("errHisto").textContent = "Remplis le montant, le motif et la date.";
+    if (o.avis && (m !== o.montant || motif !== o.motif)) o.modifie = true;
+    Object.assign(o, {montant:m, motif, date: date === local(o.date) ? o.date : new Date(date).toISOString()});
+    if ($("eC")) o.categorie = $("eC").value;
+    edition = null;
+    const err = await sauver(n); if (err) { edition = id; historique(); $("errHisto").textContent = err; }
+  }
+  if (act === "restaurer") {
+    let n;
+    try {
+      n = JSON.parse($(b.dataset.src).value);
+      const entier = v => Number.isSafeInteger(v) && v >= 0;
+      if (!entier(n.budget) || !Array.isArray(n.priorites) || !Array.isArray(n.ops) ||
+          !n.priorites.every(p => p && entier(p.montant) && typeof p.nom === "string") ||
+          !n.ops.every(o => o && entier(o.montant) && /^[a-z0-9]+$/.test(o.id) && ["depense","entree"].includes(o.type) && typeof o.motif === "string" && typeof o.categorie === "string" && !isNaN(Date.parse(o.date)) && (!o.verdict || VERDICTS[o.verdict]))) throw 0;
+    } catch { return alerte("Sauvegarde illisible : colle le texte complet."); }
+    const err = await sauver(n, true); alerte(err);
+    if (!err) $(b.dataset.src).value = "";
+  }
+});
+
+$("montant").oninput = effacerAvis;
+$("motif").oninput = () => { effacerAvis(); dessinerCats(); };
+$("periode").onchange = () => $("c4").innerHTML = graphe(series(), true);
+$("commencer").onclick = async () => {
+  if (!$("depart").value.trim()) return alerte("Indique ton budget de départ.");
+  const err = await sauver({budget: chiffres($("depart").value), priorites: [], ops: []}); if (err) alerte(err);
+};
+$("budget").onchange = $("priorites").onchange = async () => {
+  const n = copie();
+  n.budget = chiffres($("budget").value);
+  const lignes = $("priorites").value.split("\n").filter(l => l.trim());
+  const lues = lignes.map(l => l.trim().match(/^(.*?)[\s:=-]+(\d[\d\s]*)\s*(f|fcfa)?$/i));
+  if (lues.some(x => !x)) return $("infoReglages").textContent = "Chaque ligne doit finir par un montant, ex. : Loyer 30000";
+  n.priorites = lues.map(x => ({nom: x[1], montant: chiffres(x[2])}));
+  const err = await sauver(n);
+  $("infoReglages").textContent = err || "Réglages enregistrés automatiquement.";
+};
+
+$("nav").innerHTML = [["bonjour","layout-dashboard","Accueil"],["indice","gauge","Indice"],["ajout","plus","Ajouter"],["histo","history","Historique"],["reglages","settings","Réglages"]]
+  .map(([v,i,l]) => `<button data-va="${v}" class="${v === "ajout" ? "centre" : ""}">${ico(i)}${l}</button>`).join("");
+$("icoReglages").innerHTML = ico("settings");
+dessinerCats();
+charger();
+</script>
+</body>
+</html>
